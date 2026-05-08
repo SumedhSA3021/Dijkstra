@@ -1,43 +1,66 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description"
+    content="Interactive Dijkstra's shortest path algorithm visualizer with support for directed and undirected graphs." />
+
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0d0f12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2103/2103633.png" />
+
   <title>Dijkstra Visualizer</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <div id="app">
     <header id="header">
-      <div id="title-block">
-        <span id="logo">⬡</span>
-        <div>
-          <h1>DIJKSTRA</h1>
-          <p>Shortest Path Visualizer</p>
+      <div id="header-left">
+        <button id="btn-menu" title="Toggle tools panel" aria-label="Toggle tools panel">
+          <span class="hamburger-icon">
+            <span></span><span></span><span></span>
+          </span>
+        </button>
+        <div id="title-block">
+          <span id="logo">⬡</span>
+          <div>
+            <h1>DIJKSTRA</h1>
+            <p>Shortest Path Visualizer</p>
+          </div>
         </div>
       </div>
       <div id="header-controls">
-        <button id="btn-theme" title="Toggle light/dark mode">◐</button>
+        <button id="btn-results-toggle" title="Toggle results panel" aria-label="Toggle results panel">
+          <span class="results-icon">☰</span>
+        </button>
+        <button id="btn-theme" title="Toggle light/dark mode" aria-label="Toggle theme">◐</button>
       </div>
     </header>
 
     <div id="main-layout">
-      <!-- LEFT PANEL -->
+      <div id="panel-overlay"></div>
+
       <aside id="left-panel">
         <section class="panel-section" id="toolbar-section">
           <div class="section-label">MODE</div>
           <div id="toolbar">
             <button class="mode-btn active" data-mode="addNode" title="Click canvas to add node">
-              <span class="btn-icon">⊕</span> Add Node
+              <span class="btn-icon">⊕</span> <span class="btn-text">Add Node</span>
             </button>
             <button class="mode-btn" data-mode="addEdge" title="Click two nodes to add edge">
-              <span class="btn-icon">⟶</span> Add Edge
+              <span class="btn-icon">⟶</span> <span class="btn-text">Add Edge</span>
             </button>
             <button class="mode-btn" data-mode="move" title="Drag nodes to reposition">
-              <span class="btn-icon">✥</span> Move
+              <span class="btn-icon">✥</span> <span class="btn-text">Move</span>
             </button>
             <button class="mode-btn" data-mode="delete" title="Click node or edge to delete">
-              <span class="btn-icon">✕</span> Delete
+              <span class="btn-icon">✕</span> <span class="btn-text">Delete</span>
             </button>
           </div>
         </section>
@@ -68,11 +91,15 @@
           <div class="section-label">ALGORITHM</div>
           <div class="form-row">
             <label>Source</label>
-            <select id="algo-source"><option value="">-- node --</option></select>
+            <select id="algo-source">
+              <option value="">-- node --</option>
+            </select>
           </div>
           <div class="form-row">
             <label>Target</label>
-            <select id="algo-target"><option value="">(all)</option></select>
+            <select id="algo-target">
+              <option value="">(all)</option>
+            </select>
           </div>
           <button id="btn-run">▶ Run Dijkstra</button>
           <button id="btn-reset-colors">↺ Reset Colors</button>
@@ -85,21 +112,17 @@
         </section>
       </aside>
 
-      <!-- CANVAS -->
       <main id="canvas-wrap">
         <div id="canvas-hint"></div>
         <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <marker id="arrow-default" markerWidth="10" markerHeight="7"
-              refX="9" refY="3.5" orient="auto">
+            <marker id="arrow-default" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
               <polygon points="0 0, 10 3.5, 0 7" class="arrow-default" />
             </marker>
-            <marker id="arrow-path" markerWidth="10" markerHeight="7"
-              refX="9" refY="3.5" orient="auto">
+            <marker id="arrow-path" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
               <polygon points="0 0, 10 3.5, 0 7" class="arrow-path" />
             </marker>
-            <marker id="arrow-visited" markerWidth="10" markerHeight="7"
-              refX="9" refY="3.5" orient="auto">
+            <marker id="arrow-visited" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
               <polygon points="0 0, 10 3.5, 0 7" class="arrow-visited" />
             </marker>
           </defs>
@@ -111,15 +134,23 @@
         </div>
       </main>
 
-      <!-- RIGHT PANEL -->
       <aside id="right-panel">
+        <div id="right-panel-header">
+          <span class="section-label" style="margin:0">RESULTS & LOG</span>
+          <button id="btn-close-results" title="Close panel" aria-label="Close results panel">✕</button>
+        </div>
         <section class="panel-section" id="results-section">
           <div class="section-label">RESULTS</div>
           <div id="results-placeholder">Run the algorithm to see results.</div>
           <div id="results-table-wrap" style="display:none">
             <table id="results-table">
               <thead>
-                <tr><th>Node</th><th>Distance</th><th>Via (Penultimate)</th><th>Full Path</th></tr>
+                <tr>
+                  <th>Node</th>
+                  <th>Distance</th>
+                  <th>Via (Penultimate)</th>
+                  <th>Full Path</th>
+                </tr>
               </thead>
               <tbody id="results-tbody"></tbody>
             </table>
@@ -137,10 +168,40 @@
         </section>
       </aside>
     </div>
+
+    <nav id="mobile-toolbar">
+      <button class="mobile-mode-btn active" data-mode="addNode" title="Add Node">
+        <span class="mobile-btn-icon">⊕</span>
+        <span class="mobile-btn-label">Node</span>
+      </button>
+      <button class="mobile-mode-btn" data-mode="addEdge" title="Add Edge">
+        <span class="mobile-btn-icon">⟶</span>
+        <span class="mobile-btn-label">Edge</span>
+      </button>
+      <button class="mobile-mode-btn" data-mode="move" title="Move">
+        <span class="mobile-btn-icon">✥</span>
+        <span class="mobile-btn-label">Move</span>
+      </button>
+      <button class="mobile-mode-btn" data-mode="delete" title="Delete">
+        <span class="mobile-btn-icon">✕</span>
+        <span class="mobile-btn-label">Delete</span>
+      </button>
+    </nav>
   </div>
 
   <script src="graph.js"></script>
   <script src="ui.js"></script>
   <script src="main.js"></script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('Service Worker registered'))
+          .catch(err => console.log('Service Worker registration failed:', err));
+      });
+    }
+  </script>
 </body>
+
 </html>
