@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dijkstra Visualizer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="header">
+      <div id="title-block">
+        <span id="logo">⬡</span>
+        <div>
+          <h1>DIJKSTRA</h1>
+          <p>Shortest Path Visualizer</p>
+        </div>
+      </div>
+      <div id="header-controls">
+        <button id="btn-theme" title="Toggle light/dark mode">◐</button>
+      </div>
+    </header>
+
+    <div id="main-layout">
+      <!-- LEFT PANEL -->
+      <aside id="left-panel">
+        <section class="panel-section" id="toolbar-section">
+          <div class="section-label">MODE</div>
+          <div id="toolbar">
+            <button class="mode-btn active" data-mode="addNode" title="Click canvas to add node">
+              <span class="btn-icon">⊕</span> Add Node
+            </button>
+            <button class="mode-btn" data-mode="addEdge" title="Click two nodes to add edge">
+              <span class="btn-icon">⟶</span> Add Edge
+            </button>
+            <button class="mode-btn" data-mode="move" title="Drag nodes to reposition">
+              <span class="btn-icon">✥</span> Move
+            </button>
+            <button class="mode-btn" data-mode="delete" title="Click node or edge to delete">
+              <span class="btn-icon">✕</span> Delete
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section" id="edge-form-section" style="display:none">
+          <div class="section-label">ADD EDGE</div>
+          <div class="form-row">
+            <label>From</label>
+            <input type="text" id="ef-from" maxlength="3" placeholder="A" />
+          </div>
+          <div class="form-row">
+            <label>To</label>
+            <input type="text" id="ef-to" maxlength="3" placeholder="B" />
+          </div>
+          <div class="form-row">
+            <label>Weight</label>
+            <input type="number" id="ef-weight" min="1" value="1" placeholder="1" />
+          </div>
+          <div class="form-row">
+            <label>Directed</label>
+            <input type="checkbox" id="ef-directed" />
+          </div>
+          <button id="ef-submit">Add Edge</button>
+          <div id="ef-error" class="form-error"></div>
+        </section>
+
+        <section class="panel-section" id="algo-section">
+          <div class="section-label">ALGORITHM</div>
+          <div class="form-row">
+            <label>Source</label>
+            <select id="algo-source"><option value="">-- node --</option></select>
+          </div>
+          <div class="form-row">
+            <label>Target</label>
+            <select id="algo-target"><option value="">(all)</option></select>
+          </div>
+          <button id="btn-run">▶ Run Dijkstra</button>
+          <button id="btn-reset-colors">↺ Reset Colors</button>
+        </section>
+
+        <section class="panel-section" id="graph-ops-section">
+          <div class="section-label">GRAPH</div>
+          <button id="btn-sample">⬡ Load Sample</button>
+          <button id="btn-clear" class="danger">⌫ Clear All</button>
+        </section>
+      </aside>
+
+      <!-- CANVAS -->
+      <main id="canvas-wrap">
+        <div id="canvas-hint"></div>
+        <svg id="canvas" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-default" markerWidth="10" markerHeight="7"
+              refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" class="arrow-default" />
+            </marker>
+            <marker id="arrow-path" markerWidth="10" markerHeight="7"
+              refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" class="arrow-path" />
+            </marker>
+            <marker id="arrow-visited" markerWidth="10" markerHeight="7"
+              refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" class="arrow-visited" />
+            </marker>
+          </defs>
+          <g id="edges-layer"></g>
+          <g id="nodes-layer"></g>
+        </svg>
+        <div id="pending-hint" style="display:none">
+          Click a second node to complete the edge
+        </div>
+      </main>
+
+      <!-- RIGHT PANEL -->
+      <aside id="right-panel">
+        <section class="panel-section" id="results-section">
+          <div class="section-label">RESULTS</div>
+          <div id="results-placeholder">Run the algorithm to see results.</div>
+          <div id="results-table-wrap" style="display:none">
+            <table id="results-table">
+              <thead>
+                <tr><th>Node</th><th>Distance</th><th>Via (Penultimate)</th><th>Full Path</th></tr>
+              </thead>
+              <tbody id="results-tbody"></tbody>
+            </table>
+          </div>
+          <div id="min-path-summary" style="display:none">
+            <div class="section-label" style="margin-top:12px">PATH SUMMARY</div>
+            <div id="min-path-box"></div>
+          </div>
+        </section>
+
+        <section class="panel-section" id="log-section">
+          <div class="section-label">STEP LOG</div>
+          <div id="step-log-placeholder">No log yet.</div>
+          <ol id="step-log" style="display:none"></ol>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script src="graph.js"></script>
+  <script src="ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
